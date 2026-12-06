@@ -1,0 +1,37 @@
+name: Secure CI Pipeline
+
+# 1. Trigger: This tells GitHub to run the pipeline when a Pull Request is made to the main branch
+on:
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    # The runner environment (GitHub provides a fresh Ubuntu Linux server for every run)
+    runs-on: ubuntu-latest
+
+    steps:
+    # Step A: Check out the repository code onto the runner
+    - name: Checkout Code
+      uses: actions/checkout@v3
+      
+    # Step B: Automated Build - Set up Python environment
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+        
+    # Step C: Install Dependencies (using our pinned requirements.txt)
+    - name: Install Dependencies
+      run: pip install -r requirements.txt
+
+    # Step D: Unit Testing - Run our security-focused tests
+    - name: Run Security Unit Tests
+      run: pytest test_auth.py
+
+    # Step E: Static Code Analysis (SAST) - Run Semgrep
+    - name: Run Semgrep SAST Scan
+      run: |
+        # --config auto fetches standard security rules
+        # --error tells the pipeline to FAIL if any issues are found
+        semgrep scan --config auto --error .
